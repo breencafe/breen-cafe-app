@@ -1,0 +1,49 @@
+{
+  "name": "breen-cafe",
+  "version": "4.2.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "EXPO_NO_DEV_TOOLS=1 expo start",
+    "android": "EXPO_NO_DEV_TOOLS=1 expo start --android",
+    "ios": "EXPO_NO_DEV_TOOLS=1 expo start --ios",
+    "typecheck": "tsc --noEmit",
+    "doctor": "expo-doctor",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "~15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.50.0",
+    "expo": "~57.0.34",
+    "expo-constants": "~57.0.0",
+    "expo-document-picker": "~57.0.0",
+    "expo-file-system": "~57.0.0",
+    "expo-haptics": "~57.0.0",
+    "expo-keep-awake": "~57.0.0",
+    "expo-linking": "~57.0.14",
+    "expo-notifications": "~57.0.26",
+    "expo-print": "~57.0.0",
+    "expo-router": "~57.0.32",
+    "expo-sharing": "~57.0.27",
+    "expo-splash-screen": "~57.0.12",
+    "expo-status-bar": "~57.0.0",
+    "expo-updates": "~57.0.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-url-polyfill": "^2.0.0",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "tsx": "^4.19.0",
+    "typescript": "~6.0.3"
+  }
+}

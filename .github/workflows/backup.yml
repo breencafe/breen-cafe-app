@@ -1,0 +1,36 @@
+name: Nightly backup
+# 22:00 UTC = 01:00 in Kampala. GitHub may start scheduled runs late, and pauses them after 60 days without repo activity.
+on:
+  schedule: [{ cron: '0 22 * * *' }]
+  workflow_dispatch: {}
+concurrency: { group: backup, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools (PostgreSQL 16 client must match or exceed the server)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16 age rclone jq
+      - name: Back up
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+          BACKUP_REMOTE: ':s3:${{ secrets.BACKUP_BUCKET }}/db'
+          RCLONE_S3_PROVIDER: Cloudflare
+          RCLONE_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          RCLONE_S3_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+          RCLONE_S3_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+          RCLONE_S3_NO_CHECK_BUCKET: 'true'
+        run: bash scripts/backup/backup.sh
+      - name: Heartbeat (healthchecks.io alerts you if this stops arriving)
+        if: success()
+        run: '[ -z "${{ secrets.HEALTHCHECK_URL }}" ] || curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECK_URL }}"'
+      - name: Report failure
+        if: failure()
+        run: '[ -z "${{ secrets.HEALTHCHECK_URL }}" ] || curl -fsS -m 10 --retry 3 "${{ secrets.HEALTHCHECK_URL }}/fail" || true'

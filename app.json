@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "Breen Cafe",
+    "slug": "breen-cafe",
+    "scheme": "breencafe",
+    "version": "4.2.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.worshipharvest.breencafe",
+      "icon": "./assets/icon.png",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "org.worshipharvest.breencafe",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#602E0B"
+      },
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#602E0B",
+          "defaultChannel": "orders"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#602E0B"
+        }
+      ],
+      "expo-updates",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "01be4fd0-5b2a-40c3-b6c8-ab12bdcc157e"
+      }
+    }
+  }
+}

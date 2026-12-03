@@ -1,0 +1,110 @@
+name: Breen Cafe CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  typecheck-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply every migration to an empty PostgreSQL 16
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+        run: bash supabase/tests/apply_migrations.sh
+      - name: v4.2 feature checks (VAT, recurring expenses, PO receipts, push alerts, low stock, branch comparison)
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/v42_features.sql
+      - name: Audit trails are immutable and complete
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security/audit_immutable.sql
+      - name: Payments cannot be released twice
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security/payment_double_release.sql
+
+  # GitHub does not allow the `secrets` context in a job-level `if`, so detect the secret in a tiny job and gate on its output.
+  detect-staging:
+    runs-on: ubuntu-latest
+    outputs:
+      has_staging: ${{ steps.check.outputs.has_staging }}
+    steps:
+      - id: check
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          if [ -n "$STAGING_DATABASE_URL" ]; then echo "has_staging=true" >> "$GITHUB_OUTPUT"; else echo "has_staging=false" >> "$GITHUB_OUTPUT"; fi
+
+  staging-db-security-and-e2e:
+    needs: [typecheck-and-unit-tests, detect-staging]
+    if: needs.detect-staging.outputs.has_staging == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Run SQL security regression suite
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          for f in supabase/tests/security/*.sql; do
+            echo "Running $f"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Run 20-session concurrency idempotency test
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          REF=$(cat /proc/sys/kernel/random/uuid)
+          pids=()
+          for i in $(seq 1 20); do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v ref="'$REF'" -f supabase/tests/security/concurrent_orders.sql &
+            pids+=($!)
+          done
+          # a bare `wait` always exits 0, which hid failed sessions; check every one
+          status=0
+          for pid in "${pids[@]}"; do wait "$pid" || status=1; done
+          exit $status
+      - name: Run Playwright Web E2E
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+        run: |
+          # @playwright/test and serve are only needed here, so they are installed without touching package.json
+          npm install --no-save @playwright/test serve
+          npx playwright install --with-deps chromium
+          npx expo export --platform web
+          npx serve dist -l 8081 &
+          sleep 4
+          npx playwright test

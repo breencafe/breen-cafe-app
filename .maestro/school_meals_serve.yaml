@@ -1,0 +1,7 @@
+appId: com.breencafe.app
+---
+- launchApp
+- tapOn: "School meals"
+- assertVisible: "Serving Desk"
+- tapOn: "Search by card no, ID, or name"
+- inputText: "BC-"

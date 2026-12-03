@@ -1,0 +1,31 @@
+Breen Cafe: order notifications patch (customers: order ready, staff: new customer order)
+This ONE patch contains everything. If you applied the earlier "customer alerts" patch, apply this over it: it is a superset.
+Copy these files into your project, keeping the folders. Files marked REPLACES overwrite your copy of the same file.
+
+REPLACES  app.json                              (notification icon, colour and the "orders" channel)
+REPLACES  app/(app)/_layout.tsx                 (new customer order banner, tap handling)
+REPLACES  app/(app)/settings.tsx                (adds the "New customer order alerts" card)
+REPLACES  app/(client)/_layout.tsx              (order-ready banner, tap handling)
+REPLACES  app/(client)/myorders.tsx             (adds the "Turn on" card)
+REPLACES  app/(client)/shop.tsx                 (adds the "Turn on" card)
+REPLACES  src/context/Auth.tsx                  (sign-out stops alerts to that phone)
+REPLACES  src/lib/api.ts                        (token registration calls)
+REPLACES  src/lib/notifications.ts              (push permission, token, the two Android channels)
+REPLACES  src/lib/types.ts                      (orders carry customer_id)
+NEW       assets/notification-icon.png
+NEW       docs/NOTIFICATIONS.md                 (setup and test checklists for both kinds of alert)
+NEW       src/components/NewOrderBanners.tsx
+NEW       src/components/NotifyCard.tsx
+NEW       src/components/ReadyBanners.tsx
+NEW       src/components/StaffNotifyCard.tsx
+NEW       src/hooks/useNewOrderAlerts.ts
+NEW       src/hooks/useOrderReadyAlerts.ts
+NEW       src/hooks/usePush.ts
+NEW       src/lib/__tests__/orderAlerts.test.ts
+NEW       src/lib/cache.ts
+NEW       src/lib/orderAlerts.ts
+NEW       supabase/migrations/0008_order_ready_notifications.sql   (run first)
+NEW       supabase/migrations/0009_new_order_notifications.sql     (run second)
+
+Not touched: src/components/AuthLayout.tsx, app/login.tsx, app/signup.tsx (your sign-in wording edits are safe).
+If you edited any REPLACES file yourself, compare before copying.

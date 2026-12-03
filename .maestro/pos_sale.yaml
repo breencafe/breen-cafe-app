@@ -1,0 +1,12 @@
+appId: com.breencafe.app
+---
+- launchApp
+- assertVisible: "Sign in"
+- tapOn: "Email"
+- inputText: "${E2E_EMAIL}"
+- tapOn: "Password"
+- inputText: "${E2E_PASSWORD}"
+- tapOn: "Sign in"
+- assertVisible: "Sell"
+- tapOn: "Search the menu"
+- inputText: "Coffee"
