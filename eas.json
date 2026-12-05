@@ -7,33 +7,31 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
+      "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "staging"
-      },
-      "channel": "development"
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
+      }
     },
     "preview": {
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
+      "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "staging"
-      },
-      "channel": "preview"
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "android": {
-        "buildType": "apk"
-      },
+      "environment": "production",
+      "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "production"
-      },
-      "channel": "production"
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
+      }
     }
+  },
+  "submit": {
+    "production": {}
   }
 }

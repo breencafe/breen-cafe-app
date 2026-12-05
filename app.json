@@ -10,7 +10,10 @@
       "supportsTablet": true,
       "bundleIdentifier": "org.worshipharvest.breencafe",
       "icon": "./assets/icon.png",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "org.worshipharvest.breencafe",
